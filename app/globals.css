@@ -64,19 +64,7 @@
 .methodology-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; margin-top: 2.5rem; }
 .methodology-card { padding: clamp(1.4rem, 3vw, 2.5rem); background: #f7f8f9; border: 1px solid #e3dfdb; border-top: 3px solid #ba1023; border-radius: .5rem; }
 .methodology-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font: .7rem var(--font-montserrat), sans-serif; color: #66616a; letter-spacing: .06em; }
-.mtm-sequence, .bpmn-sample { width: 100%; max-width: 26rem; height: 5.75rem; margin-top: 1.5rem; }
-.methodology-card .mtm-sequence { display: grid; grid-template-columns: repeat(5, auto); margin: 1.5rem 0 0; padding: 0; list-style: none; border: 1px solid #c9ccd1; border-radius: .4rem; background: #fff; overflow: hidden; }
-.methodology-card .mtm-sequence li { margin: 0; padding: 0 .25rem; display: grid; align-content: center; justify-items: center; gap: .3rem; }
-.mtm-sequence li + li { border-left: 1px solid #dcdee2; }
-.mtm-sequence b { font-size: 1.35rem; font-weight: 700; line-height: 1; color: #ba1023; }
-.mtm-sequence span { font-size: .75rem; color: #45444b; }
-.bpmn-sample { display: block; fill: #fff; stroke: #3a3b41; stroke-width: 1.6; overflow: visible; }
-.bpmn-sample marker path { fill: #3a3b41; stroke: none; }
-.bpmn-flow path { fill: none; marker-end: url(#bpmn-seta); }
-.bpmn-sample .bpmn-x { stroke: #ba1023; stroke-width: 3; }
-.bpmn-sample .bpmn-end { stroke: #ba1023; stroke-width: 4; }
-.bpmn-sample text { fill: #26262b; stroke: none; font-size: 15.5px; font-weight: 500; text-anchor: middle; }
-.bpmn-sample .bpmn-note { font-size: 15px; fill: #5b5a62; }
+.methodology-shot { display: block; width: 100%; height: auto; aspect-ratio: 1629 / 862; object-fit: cover; object-position: top; margin-top: 1.5rem; border: 1px solid #c9ccd1; border-radius: .5rem; box-shadow: 0 .6rem 1.6rem #15151b1f; }
 .methodology-card h3 { margin-top: 1rem; font-size: 3rem; letter-spacing: -.05em; }
 .methodology-card .methodology-name { font-size: .8rem; margin-top: .35rem; }
 .methodology-card h4 { margin-top: 1.8rem; margin-bottom: .75rem; font-size: 1.2rem; font-weight: 650; }
