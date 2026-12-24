@@ -1,5 +1,6 @@
 "use client";
 
+import GearShow from "./components/GearShow";
 import ClientCarousel from "./components/ClientCarousel";
 import LineSimulator from "./components/LineSimulator";
 import MethodAnimation from "./components/MethodAnimation";
@@ -34,7 +35,7 @@ export default function Home() {
         </div>
         <div className="engineering-panel" aria-label="Abordagem de engenharia da UNI">
           <div className="panel-top"><span>UNI / ENGENHARIA APLICADA</span><span className="panel-status">Método + execução</span></div>
-          <div className="process-blueprint" aria-hidden="true"><div className="blueprint-line"/><span className="blueprint-node node-one">01<small>ENTENDER</small></span><span className="blueprint-node node-two">02<small>MEDIR</small></span><span className="blueprint-node node-three">03<small>EVOLUIR</small></span></div>
+          <GearShow/>
           <h2>Clareza para decidir.<br/><em>Método para evoluir.</em></h2>
           <div className="panel-bottom"><div><b>MTM</b><span>Métodos e tempos</span></div><div><b>BPMN</b><span>Fluxos e decisões</span></div><div><b>LEAN</b><span>Valor e melhoria</span></div></div>
         </div>
