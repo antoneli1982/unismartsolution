@@ -11,7 +11,7 @@ const CLIENTS = [
   { file: "privalia", name: "Privalia", width: 280 },
   { file: "oborrachao", name: "Oborrachão", width: 350 },
   { file: "vma", name: "VMA Engenharia", width: 360 },
-  { file: "empilhadeiras", name: "5B Empilhadeiras", width: 190 },
+  { file: "empilhadeiras", name: "OB Empilhadeiras", width: 190 },
   { file: "ds-solutions", name: "DS Solutions", width: 145 },
   { file: "lion-fitness", name: "Lion Fitness", width: 320, dark: true },
   { file: "taec", name: "TAEC Módulos", width: 360, dark: true },
