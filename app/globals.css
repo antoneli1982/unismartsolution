@@ -375,7 +375,7 @@ h1 em, h2 em { color: var(--red); font-style: normal; }
   border-radius: var(--radius);
   touch-action: pan-y;
   user-select: none;
-  transition: background-color .5s;
+  transition: background-color .3s;
 }
 .client-stage.is-dark { background: #000; }
 .client-stage li {
@@ -387,10 +387,10 @@ h1 em, h2 em { color: var(--red); font-style: normal; }
   opacity: 0;
   visibility: hidden;
   transform: scale(.96);
-  transition: opacity .45s, transform .6s cubic-bezier(.2, .7, .2, 1), visibility 0s .45s;
+  transition: opacity .28s, transform .38s cubic-bezier(.2, .7, .2, 1), visibility 0s .28s;
 }
-.client-stage li.active { opacity: 1; visibility: visible; transform: none; transition-delay: .12s, .12s, 0s; }
-.client-stage img { max-width: 100%; height: auto; }
+.client-stage li.active { opacity: 1; visibility: visible; transform: none; transition-delay: .08s, .08s, 0s; }
+.client-stage img { max-width: 100%; height: auto; max-height: clamp(9.5rem, 18vw, 14rem); object-fit: contain; }
 .client-controls { display: flex; align-items: center; gap: .5rem; margin-top: .85rem; }
 .client-controls button {
   display: grid;
@@ -404,7 +404,7 @@ h1 em, h2 em { color: var(--red); font-style: normal; }
 }
 .client-controls button:hover { border-color: var(--red); color: var(--red); }
 .client-progress { flex: 1; height: 2px; margin-inline: .75rem; background: var(--line); }
-.client-progress i { display: block; height: 100%; background: var(--red); transform-origin: left; transition: transform .45s; }
+.client-progress i { display: block; height: 100%; background: var(--red); transform-origin: left; transition: transform .28s; }
 .client-count { min-width: 4.5rem; color: var(--muted); font-size: .85rem; text-align: right; font-variant-numeric: tabular-nums; }
 
 .city, .sim {

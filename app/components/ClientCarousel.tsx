@@ -6,19 +6,19 @@ import { useEffect, useRef, useState } from "react";
 const CLIENTS = [
   { file: "sese", name: "SESÉ", width: 380 },
   { file: "coca-cola", name: "Coca-Cola", width: 360 },
-  { file: "volkswagen", name: "Volkswagen", width: 190 },
+  { file: "volkswagen", name: "Volkswagen", width: 210 },
   { file: "lacoste", name: "Lacoste", width: 300 },
-  { file: "privalia", name: "Privalia", width: 250 },
-  { file: "oborrachao", name: "Oborrachão", width: 260 },
-  { file: "vma", name: "VMA Engenharia", width: 270 },
-  { file: "empilhadeiras", name: "5B Empilhadeiras", width: 150 },
-  { file: "ds-solutions", name: "DS Solutions", width: 110 },
-  { file: "lion-fitness", name: "Lion Fitness", width: 210, dark: true },
+  { file: "privalia", name: "Privalia", width: 280 },
+  { file: "oborrachao", name: "Oborrachão", width: 350 },
+  { file: "vma", name: "VMA Engenharia", width: 360 },
+  { file: "empilhadeiras", name: "5B Empilhadeiras", width: 190 },
+  { file: "ds-solutions", name: "DS Solutions", width: 145 },
+  { file: "lion-fitness", name: "Lion Fitness", width: 320, dark: true },
   { file: "taec", name: "TAEC Módulos", width: 360, dark: true },
   { file: "control-v", name: "Control V Indústria de Móveis", width: 360, dark: true },
   { file: "bluelight", name: "Bluelight", width: 380, dark: true },
 ];
-const INTERVAL = 3500;
+const INTERVAL = 2300;
 
 export default function ClientCarousel() {
   const [index, setIndex] = useState(0);
