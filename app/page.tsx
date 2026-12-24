@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import ClientCarousel from "./components/ClientCarousel";
+import LineSimulator from "./components/LineSimulator";
 
 const whatsapp = "https://wa.me/5516997375936?text=Olá%2C%20vim%20pelo%20site%20da%20UNI%20e%20quero%20analisar%20um%20processo.";
 const codeOfConduct = "./documentos/uni-codigo-de-conduta-2026-2027.pdf";
@@ -20,18 +21,6 @@ function ProcessIcon({type}:{type:'diagnose'|'measure'|'design'|'implement'|'fac
 }
 
 export default function Home() {
-  const [speed, setSpeed] = useState(2);
-  const [mode, setMode] = useState<"atual" | "otimizado">("otimizado");
-  const optimized = mode === "otimizado";
-  const currentOutput = 72 + speed * 5;
-  const optimizedOutput = 118 + speed * 7;
-  const currentEfficiency = 55 + speed * 2;
-  const optimizedEfficiency = 79 + speed * 3;
-  const output = optimized ? optimizedOutput : currentOutput;
-  const efficiency = optimized ? optimizedEfficiency : currentEfficiency;
-  const capacityGain = Math.round((optimizedOutput / currentOutput - 1) * 100);
-  const cycle = (3600 / output).toFixed(1).replace('.', ',');
-  const shift = Math.round(output * 7.5);
   const sendEmail = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -125,9 +114,7 @@ export default function Home() {
 
       <section className="clients section" id="clientes" aria-labelledby="clientes-title">
         <div className="clients-copy"><p className="eyebrow"><span/> EXPERIÊNCIA APLICADA</p><h2 id="clientes-title">Projetos conduzidos em operações de <em>diferentes setores.</em></h2><p>A UNI já atuou em contextos industriais, logísticos e corporativos de empresas reconhecidas. Cada projeto parte do diagnóstico técnico do processo, estrutura o cenário AS-IS, define o TO-BE e direciona ações para produtividade, padronização e controle operacional.</p><div className="client-tags"><span>Manufatura</span><span>Logística</span><span>Engenharia</span><span>Bens de consumo</span></div></div>
-        <div className="client-logos">{[
-          ['client-coca-cola.png','Coca-Cola','light'],['client-5b.png','5B Empilhadeiras','light'],['client-ds.png','DS Solutions','light'],['client-oba.png','Oba Hortifruti','light'],['client-vma.png','VMA Engenharia','light'],['client-vw-new.png','Volkswagen','light'],['client-privalia.png','Privalia','light'],['client-lacoste.png','Lacoste','light'],['client-lion-new.png','Lion Fitness','dark'],['client-taec.png','TAEC Módulos','dark'],['client-control-v.png','Control V Indústria de Móveis','dark'],['client-bluelight.png','Bluelight','dark']
-        ].map(([file,name,tone])=><article key={name} className={tone==='dark'?'dark-logo':''}><img src={`./assets/${file}`} alt={name} loading="lazy" decoding="async"/></article>)}</div>
+        <ClientCarousel/>
       </section>
 
       <section className="methodologies section" id="metodologias" aria-labelledby="metodologias-titulo">
@@ -145,14 +132,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sim section" id="simulador">
-        <div className="sim-copy"><p className="eyebrow light"><span/> SIMULAÇÃO ILUSTRATIVA</p><h2>Decisões melhores começam por <em>números claros.</em></h2><p>Explore um exemplo didático de comparação entre cenários. Os números são hipotéticos, não representam resultados de clientes nem uma previsão para sua empresa. Cada oportunidade exige um diagnóstico do processo real.</p><div className="scenario-toggle"><button type="button" onClick={()=>setMode('atual')} className={!optimized?'selected':''} aria-pressed={!optimized}>Cenário atual</button><button type="button" onClick={()=>setMode('otimizado')} className={optimized?'selected':''} aria-pressed={optimized}>Cenário otimizado</button></div><label>Nível de intervenção <b>{['','Essencial','Balanceado','Avançado','Máximo'][speed]}</b><input aria-label="Nível de intervenção" type="range" min="1" max="4" value={speed} onChange={e=>setSpeed(+e.target.value)}/></label></div>
-        <div className="numbers-panel">
-          <div className="numbers-head"><div><span>PROJEÇÃO OPERACIONAL</span><strong>{optimized?'TO-BE · PROCESSO OTIMIZADO':'AS-IS · CENÁRIO ATUAL'}</strong></div><small>BASE: TURNO DE 7H30</small></div>
-          <div className="kpi-grid"><article><small>CAPACIDADE</small><strong>{output}</strong><span>peças por hora</span><i>{optimized?`↑ +${capacityGain}% potencial`:'linha de base'}</i></article><article><small>EFICIÊNCIA</small><strong>{efficiency}%</strong><span>aproveitamento</span><i>{optimized?`↑ +${optimizedEfficiency - currentEfficiency} p.p.`:'referência atual'}</i></article><article><small>TEMPO DE CICLO</small><strong>{cycle}s</strong><span>por unidade</span><i>{optimized?'↓ menor ciclo':'ciclo estimado'}</i></article><article><small>CAPACIDADE / TURNO</small><strong>{shift.toLocaleString('pt-BR')}</strong><span>unidades projetadas</span><i>{optimized?'↑ cenário ilustrativo':'produção estimada'}</i></article></div>
-          <div className="comparison"><div><span>Atual</span><b style={{width:`${(currentOutput / optimizedOutput) * 100}%`}}/></div><div className="optimized-bar"><span>Otimizado</span><b style={{width:'100%'}}/></div><small>Capacidade estimada · {currentOutput} a {optimizedOutput} peças por hora</small></div>
-          <div className="result-note"><b>Leitura do cenário</b><p>{optimized?'O balanceamento reduz o tempo de ciclo e amplia a capacidade sem pressupor aumento proporcional de recursos.':'O cenário atual indica espaço para balanceamento, padronização e eliminação de perdas antes de novos investimentos.'}</p></div>
-        </div>
+      <section className="sim section" id="simulador" aria-labelledby="simulador-titulo">
+        <div className="section-head"><div><p className="eyebrow light"><span/> SIMULAÇÃO ILUSTRATIVA</p><h2 id="simulador-titulo">Veja o gargalo.<br/><em>Depois, veja o fluxo.</em></h2></div><p>Alterne entre os cenários e acompanhe a fila, o ritmo dos postos e a capacidade da linha. Arraste a cena para mudar o ângulo.</p></div>
+        <LineSimulator/>
       </section>
 
       <section className="insights section" id="conteudos" aria-labelledby="conteudos-titulo">
@@ -160,7 +142,7 @@ export default function Home() {
         <article className="featured-article"><div className="article-meta"><span>LEITURA RECOMENDADA</span><span>ARTIGO DE OPINIÃO</span></div><p className="publication">Gazeta do Povo</p><h3>Produtividade: uma jornada que integra pessoas, processos e tecnologia</h3><p>Jackson Bisi discute como o diagnóstico de gargalos, a participação das equipes e a integração da gestão aos investimentos tecnológicos contribuem para uma evolução consistente da produtividade.</p><div className="article-byline">Por Jackson Bisi <span>•</span> <time dateTime="2026-10-13">13 de outubro de 2026</time></div><a className="button" href="https://www.gazetadopovo.com.br/opiniao/artigos/produtividade-uma-jornada-que-integra-pessoas-processos-e-tecnologia/" target="_blank" rel="noreferrer">Ler artigo na Gazeta do Povo <span>↗</span></a><small>Resumo editorial da UNI. Conteúdo original publicado pela Gazeta do Povo.</small></article>
       </section>
 
-      <section className="about section" id="sobre"><div><p className="eyebrow light"><span/> SOBRE A UNI</p><h2>Engenharia, estratégia<br/>e <em>respeito às pessoas.</em></h2><p>A UNI Smart Outsourcing Solutions é liderada pelo Eng.º Ivan Carlos Antoneli, especialista em Engenharia de Produção, Lean Six Sigma, Logística, Supply Chain, Economia e Finanças.</p><p>Melhoramos processos preservando o que sustenta qualquer resultado: segurança, ética, transparência e valorização das equipes.</p></div><div className="values"><article><strong>01</strong><h3>Comprometimento</h3><p>Acompanhamento do diagnóstico à consolidação dos resultados.</p></article><article><strong>02</strong><h3>Ética e integridade</h3><p>Confidencialidade, respeito às normas e relações transparentes.</p></article><article><strong>03</strong><h3>Resultado sustentável</h3><p>Ganhos reais sem transferir riscos para pessoas ou processos.</p></article></div></section>
+      <section className="about section" id="sobre"><div><p className="eyebrow"><span/> SOBRE A UNI</p><h2>Engenharia, estratégia<br/>e <em>respeito às pessoas.</em></h2><p>A UNI Smart Outsourcing Solutions é liderada pelo Eng.º Ivan Carlos Antoneli, especialista em Engenharia de Produção, Lean Six Sigma, Logística, Supply Chain, Economia e Finanças.</p><p>Melhoramos processos preservando o que sustenta qualquer resultado: segurança, ética, transparência e valorização das equipes.</p></div><div className="values"><article><strong>01</strong><h3>Comprometimento</h3><p>Acompanhamento do diagnóstico à consolidação dos resultados.</p></article><article><strong>02</strong><h3>Ética e integridade</h3><p>Confidencialidade, respeito às normas e relações transparentes.</p></article><article><strong>03</strong><h3>Resultado sustentável</h3><p>Ganhos reais sem transferir riscos para pessoas ou processos.</p></article></div></section>
 
       <section className="city section" id="sao-carlos">
         <div className="city-intro"><p className="eyebrow light"><span/> SEDE DA UNI</p><h2>São Carlos: engenharia, ciência e indústria no mesmo <em>ecossistema.</em></h2><p>A UNI está sediada em São Carlos, ambiente estratégico para projetos que exigem conexão entre conhecimento acadêmico, tecnologia aplicada e execução industrial.</p><a href="https://saocarlos.usp.br/a-cidade-de-sao-carlos/" target="_blank" rel="noreferrer">Conheça o ecossistema tecnológico ↗</a></div>
