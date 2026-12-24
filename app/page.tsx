@@ -2,6 +2,7 @@
 
 import ClientCarousel from "./components/ClientCarousel";
 import LineSimulator from "./components/LineSimulator";
+import MethodAnimation from "./components/MethodAnimation";
 
 const whatsapp = "https://wa.me/5516997375936?text=Olá%2C%20vim%20pelo%20site%20da%20UNI%20e%20quero%20analisar%20um%20processo.";
 const codeOfConduct = "./documentos/uni-codigo-de-conduta-2026-2027.pdf";
@@ -127,9 +128,7 @@ export default function Home() {
 
       <section className="method section" id="metodo">
         <div className="section-head"><div><p className="eyebrow"><span/> NOSSO MÉTODO</p><h2>Melhoria que sai do papel<br/>e chega ao <em>operacional.</em></h2></div><p>Um caminho estruturado para transformar observações em prioridades, padrões de trabalho e indicadores de acompanhamento.</p></div>
-        <div className="steps">
-          {[['01','DIAGNOSTICAR','Mapeamos o cenário atual com BPMN, VSM e observação direta.','diagnose'],['02','MEDIR','Analisamos tempos, micromovimentos e indicadores com precisão.','measure'],['03','REDESENHAR','Construímos o cenário futuro, eliminando gargalos e desperdícios.','design'],['04','IMPLEMENTAR','Padronizamos, capacitamos a equipe e acompanhamos os ganhos.','implement']].map((s,i)=><article key={s[0]} className={i===1?'active':''}><small>{s[0]}</small><div className="step-icon"><ProcessIcon type={s[3] as 'diagnose'|'measure'|'design'|'implement'}/></div><h3>{s[1]}</h3><p>{s[2]}</p><b>0{i+1}</b></article>)}
-        </div>
+        <MethodAnimation/>
       </section>
 
       <section className="sim section" id="simulador" aria-labelledby="simulador-titulo">
