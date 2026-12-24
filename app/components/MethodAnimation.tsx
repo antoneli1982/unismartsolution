@@ -2,26 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  carryingAt, CYCLE, DURATIONS, elementAt, facingAt, KINDS, lengthOf, meters, OBSERVED, positionAt, route, sum, total, trail, UNITS_PER_METER,
-  type Kind, type Point,
+  carryingAt, CYCLE, DURATIONS, facingAt, frameAt, KINDS, LAPS, lengthOf, meters, OBSERVED, positionAt, route, STEP_SECONDS, sum, total, trail, UNITS_PER_METER,
+  type Kind,
 } from "../lib/method-model";
+import type { MethodScene } from "../lib/method-scene";
 
-/** seconds = duração da etapa na tela, já com a pausa final para leitura. */
 const STEPS = [
-  { name: "Diagnosticar", text: "Mapeamos o cenário atual com BPMN, VSM e observação direta.", seconds: 11 },
-  { name: "Medir", text: "Analisamos tempos, micromovimentos e indicadores com precisão.", seconds: 12 },
-  { name: "Redesenhar", text: "Construímos o cenário futuro, eliminando gargalos e desperdícios.", seconds: 10 },
-  { name: "Implementar", text: "Padronizamos, capacitamos a equipe e acompanhamos os ganhos.", seconds: 11 },
+  { name: "Diagnosticar", text: "Mapeamos o cenário atual com BPMN, VSM e observação direta." },
+  { name: "Medir", text: "Analisamos tempos, micromovimentos e indicadores com precisão." },
+  { name: "Redesenhar", text: "Construímos o cenário futuro, eliminando gargalos e desperdícios." },
+  { name: "Implementar", text: "Padronizamos, capacitamos a equipe e acompanhamos os ganhos." },
 ];
-
-/** Ciclos observados no diagnóstico: o primeiro devagar, os outros acelerados. */
-const LAPS = [
-  { jitter: 0, start: 0.4, seconds: 4.4 },
-  { jitter: -30, start: 4.8, seconds: 2.4 },
-  { jitter: 27, start: 7.2, seconds: 1.4 },
-  { jitter: -15, start: 8.6, seconds: 1.2 },
-];
-const LAP_LENGTH = sum(DURATIONS.walk);
 const BEFORE = total("before"), AFTER = total("after");
 const METERS_BEFORE = meters(lengthOf(route(false))), METERS_AFTER = meters(lengthOf(route(true)));
 const COLORS: Record<Kind, string> = { andar: "#ba1023", procurar: "#e08a94", pegar: "#6d7079", posicionar: "#a9acb4", montar: "#24252b" };
@@ -43,7 +34,7 @@ export default function MethodAnimation() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       still.current = true;
       setPlaying(false);
-      setNow({ step: 0, t: STEPS[0].seconds });
+      setNow({ step: 0, t: STEP_SECONDS[0] });
     }
     const observer = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
     observer.observe(stage.current!);
@@ -58,8 +49,8 @@ export default function MethodAnimation() {
       last = now;
       setNow((s) => {
         const next = s.t + dt;
-        if (next < STEPS[s.step].seconds) return { ...s, t: next };
-        if (single.current || s.step === STEPS.length - 1) return { ...s, t: STEPS[s.step].seconds };
+        if (next < STEP_SECONDS[s.step]) return { ...s, t: next };
+        if (single.current || s.step === STEPS.length - 1) return { ...s, t: STEP_SECONDS[s.step] };
         return { step: s.step + 1, t: 0 };
       });
       frame = requestAnimationFrame(tick);
@@ -68,13 +59,13 @@ export default function MethodAnimation() {
     return () => cancelAnimationFrame(frame);
   }, [playing, visible]);
 
-  const ended = t >= STEPS[step].seconds;
+  const ended = t >= STEP_SECONDS[step];
   useEffect(() => { if (ended) setPlaying(false); }, [ended]);
 
   /** Quem escolhe uma etapa vê só ela, sem ser levado para a próxima. */
   const show = (i: number) => {
     single.current = true;
-    setNow({ step: i, t: still.current ? STEPS[i].seconds : 0 });
+    setNow({ step: i, t: still.current ? STEP_SECONDS[i] : 0 });
     setPlaying(!still.current);
   };
   const toggle = () => {
@@ -92,13 +83,13 @@ export default function MethodAnimation() {
             <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => show(i)}>
               <b>{s.name}</b>
               <span>{s.text}</span>
-              <i aria-hidden="true"><em style={{ transform: `scale(${i === step ? clamp(t / s.seconds) : 0})` }} /></i>
+              <i aria-hidden="true"><em style={{ transform: `scale(${i === step ? clamp(t / STEP_SECONDS[i]) : 0})` }} /></i>
             </button>
           </li>
         ))}
       </ol>
       <figure className="method-stage" ref={stage}>
-        <Plan step={step} t={t} />
+        <Stage step={step} t={t} visible={visible} />
         <div className="method-readout"><Readout step={step} t={t} /></div>
         <figcaption>
           <span>Exemplo ilustrativo, com tempos hipotéticos: os do posto 2 na simulação a seguir.</span>
@@ -115,48 +106,68 @@ export default function MethodAnimation() {
   );
 }
 
-/* ---------- Planta do posto ---------- */
+/* ---------- Posto em 3D ---------- */
 
-const lapAt = (t: number) => LAPS.findLastIndex((l) => t >= l.start);
-const measureClock = (t: number) => clamp((t - 0.5) / 9) * BEFORE;
-const layoutAt = (step: number, t: number, delay: number) => (step < 2 ? 0 : step > 2 ? 1 : smooth((t - 0.9 - delay) / 1.5));
+const PLACE_NAMES = ["Peças", "Bancada", "Ferramentas", "Saída", "1 m"];
+
+function Stage({ step, t, visible }: { step: number; t: number; visible: boolean }) {
+  const [state, setState] = useState<"carregando" | "pronto" | "erro">("carregando");
+  const holder = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<(HTMLSpanElement | null)[]>([]);
+  const scene = useRef<MethodScene | null>(null);
+  const latest = useRef({ step, t });
+  latest.current = { step, t };
+
+  // O Three.js só é baixado quando a seção se aproxima da tela.
+  useEffect(() => {
+    let cancelled = false;
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      try {
+        const { createMethodScene } = await import("../lib/method-scene");
+        if (cancelled || !canvas.current) return;
+        scene.current = createMethodScene({ canvas: canvas.current, labels: labels.current.filter((l) => l !== null), ...latest.current });
+        setState("pronto");
+      } catch (error) {
+        console.warn("Cena 3D do método indisponível, usando a planta:", error);
+        if (!cancelled) setState("erro");
+      }
+    }, { rootMargin: "600px" });
+    observer.observe(holder.current!);
+    return () => { cancelled = true; observer.disconnect(); scene.current?.dispose(); scene.current = null; };
+  }, []);
+  useEffect(() => { scene.current?.show(step, t); }, [step, t, state]);
+  useEffect(() => { scene.current?.setVisible(visible); }, [visible, state]);
+
+  if (state === "erro") return <Plan step={step} t={t} />;
+  const { element } = frameAt(step, t), kind = CYCLE[element.index].kind;
+  return (
+    <div className={`method-3d is-${state}`} ref={holder}>
+      <canvas ref={canvas} role="img" aria-label={PLAN_LABELS[step]} />
+      <div aria-hidden="true">
+        {PLACE_NAMES.map((name, i) => <span key={name} ref={(el) => { labels.current[i] = el; }}>{name}</span>)}
+        <span className={`is-kind${kind === "andar" || kind === "procurar" ? " is-waste" : ""}`} ref={(el) => { labels.current[5] = el; }}>{KINDS[kind]}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Planta do posto: usada quando o navegador não abre o 3D ---------- */
 
 function Plan({ step, t }: { step: number; t: number }) {
-  const spaghetti = useMemo(() => LAPS.map((l) => trail(LAP_LENGTH, DURATIONS.walk, false, l.jitter)), []);
-
-  let durations = DURATIONS.walk, clock = 0, jitter = 0, improved = false, path = "";
-  let old: { points: string; opacity: number }[] = [];
-  if (step === 0) {
-    const lap = lapAt(t);
-    if (lap >= 0) {
-      jitter = LAPS[lap].jitter;
-      clock = clamp((t - LAPS[lap].start) / LAPS[lap].seconds) * LAP_LENGTH;
-      old = spaghetti.slice(0, lap).map((points) => ({ points, opacity: 0.55 }));
-      path = trail(clock, durations, false, jitter);
-    }
-  } else if (step === 1) {
-    durations = DURATIONS.before;
-    clock = measureClock(t);
-    path = trail(clock, durations, false);
-  } else {
-    improved = true;
-    durations = DURATIONS.after;
-    if (step === 2) {
-      old = spaghetti.map((points) => ({ points, opacity: mix(0.55, 0.13, smooth((t - 0.9) / 1.5)) }));
-      clock = clamp((t - 3.2) / 5) * AFTER;
-    } else clock = t >= STEPS[3].seconds ? AFTER : (Math.max(0, t - 0.6) * 11) % AFTER;
-    path = step === 2 ? trail(clock, durations, true) : trail(AFTER, durations, true);
-  }
-
-  const at = positionAt(clock, durations, improved, jitter);
-  const facing = facingAt(clock, durations, improved, jitter);
-  const carrying = carryingAt(clock, durations);
-  const element = CYCLE[elementAt(clock, durations).index];
-  const pieces = layoutAt(step, t, 0), tools = layoutAt(step, t, 0.25), exit = layoutAt(step, t, 0.5);
-  const piecesAt: Point = [mix(128, 258, pieces), mix(118, 222, pieces)];
-  const toolsAt: Point = [mix(640, 502, tools), mix(114, 222, tools)];
-  const exitAt: Point = [mix(638, 624, exit), 352];
-  const tape = step === 3 ? smooth((t - 0.2) / 1.2) : 0;
+  const spaghetti = useMemo(() => LAPS.map((l) => trail(sum(DURATIONS.walk), DURATIONS.walk, false, l.jitter)), []);
+  const f = frameAt(step, t);
+  const old = f.laps.flatMap((u, i) => (u > 0 ? [{ points: u < 1 ? trail(u * sum(DURATIONS.walk), DURATIONS.walk, false, LAPS[i].jitter) : spaghetti[i], opacity: mix(i ? 0.55 : 1, 0.13, f.faded) }] : []));
+  const path = f.fresh > 0 ? trail(f.fresh * sum(DURATIONS.walkAfter), DURATIONS.walkAfter, true) : "";
+  const at = positionAt(f.clock, f.durations, f.improved, f.jitter);
+  const facing = facingAt(f.clock, f.durations, f.improved, f.jitter);
+  const carrying = carryingAt(f.clock, f.durations);
+  const element = CYCLE[f.element.index];
+  const { pecas: pieces, ferramentas: tools } = f.layout;
+  const { pecas: piecesAt, ferramentas: toolsAt, saida: exitAt } = f.places;
+  const tape = f.tape;
 
   return (
     <svg className="method-plan" viewBox="40 40 690 370" role="img" aria-label={PLAN_LABELS[step]}>
@@ -217,7 +228,7 @@ function Plan({ step, t }: { step: number; t: number }) {
         <ellipse rx="9" ry="17" />
         <circle r="8" cx="1.5" />
       </g>
-      {step === 1 && t > 0.5 && t < 9.5 && (
+      {f.working && (
         <text className="plan-tag" x={at[0]} y={at[1] + 44} style={{ fill: element.kind === "andar" || element.kind === "procurar" ? COLORS.andar : COLORS.montar }}>{KINDS[element.kind]}</text>
       )}
 
@@ -251,17 +262,16 @@ function Bar({ progress = 1, layout = 0 }: { progress?: number; layout?: number 
 
 function Readout({ step, t }: { step: number; t: number }) {
   if (step === 0) {
-    const lap = Math.max(0, lapAt(t));
-    const walked = lap + clamp((t - LAPS[lap].start) / LAPS[lap].seconds);
+    const { laps } = frameAt(0, t), seen = laps.filter((u) => u > 0).length;
     return (
       <div className="readout-figure">
-        <p><span>Percurso do operador</span><strong>{num(walked * METERS_BEFORE)} m</strong></p>
-        <p className="readout-note">{t < LAPS[1].start ? "Primeiro ciclo observado" : `${lap + 1} ciclos observados, ${num(METERS_BEFORE)} m em cada um`}. Peças e ferramentas ficam longe da bancada.</p>
+        <p><span>Percurso do operador</span><strong>{num(sum(laps) * METERS_BEFORE)} m</strong></p>
+        <p className="readout-note">{seen < 2 ? "Primeiro ciclo observado" : `${seen} ciclos observados, ${num(METERS_BEFORE)} m em cada um`}. Peças e ferramentas ficam longe da bancada.</p>
       </div>
     );
   }
   if (step === 1) {
-    const clock = measureClock(t);
+    const { clock } = frameAt(1, t);
     let start = 0;
     const spent: Partial<Record<Kind, number>> = {};
     for (const e of CYCLE) { spent[e.kind] = (spent[e.kind] ?? 0) + Math.min(e.before, Math.max(0, clock - start)); start += e.before; }
@@ -276,7 +286,7 @@ function Readout({ step, t }: { step: number; t: number }) {
     );
   }
   if (step === 2) {
-    const u = smooth((t - 0.9) / 2);
+    const u = smooth((t - 0.9) / 2.2);
     return (
       <div className="readout-compare">
         <span>Atual</span><Bar /><b>{BEFORE} s</b>
@@ -285,7 +295,7 @@ function Readout({ step, t }: { step: number; t: number }) {
       </div>
     );
   }
-  const shown = Math.min(OBSERVED.length, Math.max(1, Math.floor((t - 0.6) / 0.42) + 1));
+  const shown = Math.min(OBSERVED.length, Math.max(1, Math.floor((t - 0.8) / 0.5) + 1));
   const px = (i: number) => (1 + (i * 98) / (OBSERVED.length - 1)).toFixed(2), py = (s: number) => (6 + ((45 - s) / 12) * 88).toFixed(2);
   return (
     <>

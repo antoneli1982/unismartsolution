@@ -65,11 +65,11 @@ export const OBSERVED = [44, 43, 41.5, 42, 39.5, 38, 38.5, 36.5, 36, 35, 35.5, 3
 
 /* ---------- Operador ao longo do ciclo ---------- */
 
-/** Duração de cada elemento; no diagnóstico só o deslocamento interessa, então as paradas são encurtadas. */
+/** Duração de cada elemento. Nas versões "walk" as paradas são encurtadas: ali interessa o deslocamento. */
 export const DURATIONS = {
-  walk: CYCLE.map((e) => (e.kind === "andar" ? e.before : 0.5)),
+  walk: CYCLE.map((e) => (e.kind === "andar" ? e.before : 0.6)),
   before: CYCLE.map((e) => e.before),
-  after: CYCLE.map((e) => e.after),
+  walkAfter: CYCLE.map((e) => (e.kind === "andar" ? e.after : e.kind === "montar" ? 1.8 : e.after ? 0.6 : 0)),
 };
 export const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
@@ -95,20 +95,20 @@ export function positionAt(clock: number, durations: number[], improved: boolean
   return along(last.from!, last.to!, 1, improved);
 }
 
-/** Direção para onde o operador olha, suavizada nas viradas. */
+/** Direção para onde o operador olha, suavizada nas viradas por uma janela triangular. */
 export function facingAt(clock: number, durations: number[], improved: boolean, jitter = 0) {
   const end = sum(durations);
   let x = 0, y = 0;
-  for (let k = -3; k <= 3; k++) {
-    const t = Math.max(0, clock + k * 0.1);
-    if (t >= end - 0.02) { y -= 1; continue; }
+  for (let k = -10; k <= 10; k++) {
+    const t = clock + k * 0.035, weight = 11 - Math.abs(k);
+    if (t < 0 || clock <= 0 || t >= end - 0.02) { y -= weight; continue; }
     const { index } = elementAt(t, durations);
     if (CYCLE[index].kind === "andar") {
       const a = positionAt(t, durations, improved, jitter), b = positionAt(t + 0.02, durations, improved, jitter);
       const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      x += (b[0] - a[0]) / d; y += (b[1] - a[1]) / d;
-    } else if (CYCLE.slice(0, index).findLast((e) => e.kind === "andar")!.to === "saida") x += 1;
-    else y -= 1;
+      x += ((b[0] - a[0]) / d) * weight; y += ((b[1] - a[1]) / d) * weight;
+    } else if (CYCLE.slice(0, index).findLast((e) => e.kind === "andar")!.to === "saida") x += weight;
+    else y -= weight;
   }
   return (Math.atan2(y, x) * 180) / Math.PI;
 }
@@ -126,3 +126,65 @@ export function trail(until: number, durations: number[], improved: boolean, jit
   pts.push(positionAt(until, durations, improved, jitter).map((n) => n.toFixed(1)).join());
   return pts.join(" ");
 }
+
+/* ---------- Roteiro: o que cada etapa mostra no instante t ---------- */
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+const mix = (a: number, b: number, u: number) => a + (b - a) * u;
+
+/** Duração de cada etapa na tela, já com a pausa final para leitura. */
+export const STEP_SECONDS = [12, 17, 12, 13];
+
+/** Ciclos observados: o operador percorre o primeiro; os outros aparecem como registro no piso. */
+export const LAPS = [
+  { jitter: 6, start: 0.5, seconds: 7 },
+  { jitter: -30, start: 7.5, seconds: 1.1 },
+  { jitter: 30, start: 8.2, seconds: 1.1 },
+  { jitter: -14, start: 8.9, seconds: 1.1 },
+];
+
+/** Centro de cada móvel na planta, antes e depois do redesenho. */
+export const BENCH_AT: Point = [380, 221];
+const PLACES: Record<Place, [Point, Point]> = {
+  pecas: [[128, 118], [258, 222]],
+  ferramentas: [[640, 114], [502, 222]],
+  saida: [[638, 352], [624, 352]],
+};
+export const placeBefore = (p: Place) => PLACES[p][0];
+
+export function frameAt(step: number, t: number) {
+  const improved = step > 1;
+  let durations = improved ? DURATIONS.walkAfter : DURATIONS.walk;
+  let clock = 0, faded = 0, fresh = 0;
+  /** Parcela já desenhada de cada ciclo antigo. */
+  let laps = LAPS.map(() => 0);
+  if (step === 0) {
+    laps = LAPS.map((l) => clamp((t - l.start) / l.seconds));
+    clock = laps[0] * sum(durations);
+  } else if (step === 1) {
+    durations = DURATIONS.before;
+    clock = clamp((t - 0.5) / 14.5) * sum(durations);
+    const { index, u } = elementAt(clock, durations);
+    laps[0] = (sum(DURATIONS.walk.slice(0, index)) + u * DURATIONS.walk[index]) / sum(DURATIONS.walk);
+  } else if (step === 2) {
+    laps = LAPS.map(() => 1);
+    faded = ease(clamp((t - 0.9) / 1.6));
+    fresh = clamp((t - 3.6) / 6.4);
+    clock = fresh * sum(durations);
+  } else {
+    fresh = 1;
+    clock = t >= STEP_SECONDS[3] ? sum(durations) : (Math.max(0, t - 0.8) * 1.9) % sum(durations);
+  }
+  const moved = (delay: number) => (step < 2 ? 0 : step > 2 ? 1 : ease(clamp((t - 0.9 - delay) / 1.7)));
+  const layout: Record<Place, number> = { pecas: moved(0), ferramentas: moved(0.25), saida: moved(0.5) };
+  const place = (p: Place): Point => [0, 1].map((i) => mix(PLACES[p][0][i], PLACES[p][1][i], layout[p])) as Point;
+  return {
+    improved, durations, clock, laps, faded, fresh, layout,
+    jitter: improved ? 0 : LAPS[0].jitter,
+    places: { pecas: place("pecas"), ferramentas: place("ferramentas"), saida: place("saida") },
+    tape: step === 3 ? ease(clamp((t - 0.2) / 1.6)) : 0,
+    element: elementAt(clock, durations),
+    working: step === 1 && t > 0.5 && t < 15,
+  };
+}
+export type Frame = ReturnType<typeof frameAt>;
