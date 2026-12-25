@@ -8,9 +8,10 @@ const STEPS = [
   { at: 8.4, name: "Estoque", text: "Uma empilhadeira guarda o pallet. Outra reabastece o picking." },
   { at: 21.6, name: "Picking", text: "Os separadores retiram só o que a linha pediu." },
   { at: 28.4, name: "Linha", text: "O rebocador leva as caixas até o posto de montagem." },
-  { at: 36, name: "Carregamento", text: "Os carros prontos sobem na cegonha e seguem para a entrega." },
+  { at: 35.4, name: "Montagem", text: "O montador apanha o farol na caixa e encaixa no carro." },
+  { at: 42.4, name: "Carregamento", text: "Os carros prontos sobem na cegonha e seguem para a entrega." },
 ];
-const DURATION = 49;
+const DURATION = 55.2;
 
 export default function OperationShow() {
   const video = useRef<HTMLVideoElement>(null);
