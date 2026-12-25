@@ -69,7 +69,7 @@
 .operation-show .gear-stage { min-height: 0; aspect-ratio: 800 / 716; }
 .operation-show .gear-stage::after { content: ""; position: absolute; inset: auto 0 -1px; height: 20%; background: linear-gradient(transparent, #19191c); pointer-events: none; }
 .operation-show video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.operation-show .gear-steps { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; align-items: center; }
+.operation-show .gear-steps { grid-template-columns: repeat(6, minmax(0, 1fr)) auto; align-items: center; }
 .operation-show .gear-steps button { align-content: center; }
 .operation-show .gear-steps i { height: 4px; border-radius: 2px; }
 .operation-step { margin: .25rem 0 0; padding-inline: clamp(1.5rem, 3vw, 2.5rem); min-height: 5.5rem; color: #c9c8ce; font-size: .95rem; line-height: 1.5; }
