@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 
 /** Início de cada etapa no vídeo, em segundos. */
 const STEPS = [
-  { at: 0, name: "Chegada", text: "O caminhão encosta na doca e o material entra na operação." },
-  { at: 8.4, name: "Estoque", text: "Uma empilhadeira guarda o pallet. Outra reabastece o picking." },
-  { at: 21.6, name: "Picking", text: "Os separadores retiram só o que a linha pediu." },
-  { at: 28.4, name: "Linha", text: "O rebocador leva as caixas até o posto de montagem." },
-  { at: 35.4, name: "Montagem", text: "O montador apanha o farol na caixa e encaixa no carro." },
-  { at: 42.4, name: "Carregamento", text: "Os carros prontos sobem na cegonha e seguem para a entrega." },
+  { at: 0, name: "Chegada", text: "O contêiner encosta na doca com as peças em caixas de madeira." },
+  { at: 8.8, name: "Armazenagem", text: "A caixa de exportação fica guardada até a operação precisar." },
+  { at: 19.4, name: "Repacking", text: "A peça sai da caixa de madeira e vai para a caixa KLT." },
+  { at: 28.4, name: "Estoque", text: "O pallet de KLT sobe para o estoque e depois desce ao picking." },
+  { at: 41.6, name: "Picking", text: "Os separadores retiram só o que a linha pediu." },
+  { at: 48.4, name: "Linha", text: "O rebocador leva as caixas até o posto de montagem." },
+  { at: 55.4, name: "Montagem", text: "O montador apanha o farol na caixa e encaixa no carro." },
+  { at: 62.4, name: "Carregamento", text: "Os carros prontos sobem na cegonha e seguem para a entrega." },
 ];
-const DURATION = 55.2;
+const DURATION = 75.2;
 
 export default function OperationShow() {
   const video = useRef<HTMLVideoElement>(null);
@@ -49,7 +51,7 @@ export default function OperationShow() {
   return (
     <div className="gear-show operation-show">
       <div className="gear-stage">
-        <video ref={video} src="./assets/operacao-uni.mp4" poster="./assets/operacao-uni.jpg" width="800" height="716" muted loop playsInline preload="none" aria-label="Animação da operação: o caminhão chega à doca, o material é estocado, separado e entregue na linha, e os carros prontos partem na cegonha"/>
+        <video ref={video} src="./assets/operacao-uni.mp4" poster="./assets/operacao-uni.jpg" width="800" height="716" muted loop playsInline preload="none" aria-label="Animação da operação: o contêiner chega à doca com caixas de madeira, as peças passam pela armazenagem e pelo repacking para caixas KLT, são estocadas, separadas e entregues na linha, e os carros prontos partem na cegonha"/>
       </div>
       <div className="gear-steps">
         {STEPS.map(({ at, name }, i) => (
